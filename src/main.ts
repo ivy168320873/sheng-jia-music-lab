@@ -300,9 +300,9 @@ function render(): void {
         if(productionTrack.provider||productionTrack.license){
           productionTrack.notes += '\n\n【採用新本機音檔前的原始權利紀錄】\n生成工具：'+productionTrack.provider+'\n授權憑證：'+productionTrack.license;
         }
-        productionTrack.provider='SHENG JIA MUSIC LAB V3.0（本機程序化合成）';
+        productionTrack.provider='SHENG JIA MUSIC LAB '+(recipe.arrangement==='classic'?'V3.0 經典循環':'V3.1 進展式')+'（本機程序化合成）';
         productionTrack.license='';
-        productionTrack.meta.aiToolVersion='SHENG JIA MUSIC LAB V3.0 (procedural composition)';
+        productionTrack.meta.aiToolVersion='SHENG JIA MUSIC LAB '+(recipe.arrangement==='classic'?'V3.0 classic':'V3.1 '+recipe.arrangement)+' (procedural composition)';
         for(const [key] of RELEASE_CHECKS)productionTrack.checks[key]=false;
       }else{
         const qc=await analyzeCoverFile(file);
@@ -683,7 +683,7 @@ document.addEventListener('click', async (e) => {
         JSON.stringify(state, null, 2),
         'application/json'
       );
-      toast('已匯出 V3.0 JSON 備份（不含本機大檔音訊）');
+      toast('已匯出 V3.1 JSON 備份（不含本機大檔音訊）');
       break;
     case 'import':
       q<HTMLInputElement>('#importInput')?.click();
@@ -1274,7 +1274,7 @@ if ('serviceWorker' in navigator && window.location.protocol.startsWith('http'))
 // Initial Render
 render();
 if (initial.migratedFromV1) {
-  toast('已自動將你的 V1.0 本機資料升級至 V3.0 工作區！');
+  toast('已自動將你的 V1.0 本機資料升級至 V3.1 工作區！');
 } else if (initial.error) {
-  toast('無法載入舊資料，已開啟空白 V3.0 工作區。');
+  toast('無法載入舊資料，已開啟空白 V3.1 工作區。');
 }

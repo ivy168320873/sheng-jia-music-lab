@@ -4,7 +4,7 @@ import { escapeHTML } from '../core/format';
 import { getMediaBlob, formatBytes } from '../core/mediaDb';
 import type { MediaKind } from '../core/mediaDb';
 import { sanitizeRecipe, trackRecipe } from '../core/localComposer';
-import type { LocalRecipe, LocalProfile } from '../core/localComposer';
+import type { LocalRecipe, LocalProfile, ArrangementMode } from '../core/localComposer';
 import { coverArt } from '../core/localCover';
 import type { Track } from '../types';
 
@@ -22,13 +22,19 @@ export function renderLocalProduction(track:Track):string{
   const r=trackRecipe(track);
   const full=r.seconds;
   return `<section class="local-production" data-local-production="${escapeHTML(track.id)}">
-  <div class="track-summary"><div><h3>V3.0 本機音樂製作</h3><p class="subtle">本機程序化合成 · 44.1 kHz / 16-bit / Stereo WAV · 不需 API Key</p></div><span class="pill ok">0 API 費用</span></div>
+  <div class="track-summary"><div><h3>V3.1 進展式音樂製作</h3><p class="subtle">本機程序化合成 · 44.1 kHz / 16-bit / Stereo WAV · 不需 API Key</p></div><span class="pill ok">0 API 費用</span></div>
   ${track.released?'<div class="note">已發行曲目可產生與下載試聽版本，但禁止在此直接覆蓋發行音檔或封面。請建立新曲目。</div>':''}
   <div class="formrows-3">
   <div class="field"><label>本機配器</label><select data-local-profile>${Object.entries(profileNames).map(([id,label])=>`<option value="${id}" ${id===r.profile?'selected':''}>${label}</option>`).join('')}</select></div>
   <div class="field"><label>生成長度</label><select data-local-duration>${[...new Set([15,30,full,60,150,180,240,300])].sort((a,b)=>a-b).map(n=>`<option value="${n}" ${n===full?'selected':''}>${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}${n<=30?'（試聽）':''}</option>`).join('')}</select></div>
   <div class="field"><label>創作種子</label><div class="actions" style="flex-wrap:nowrap"><input data-local-seed type="number" min="1" max="2147483647" value="${r.seed}" /><button type="button" class="btn small" data-local-action="seed">隨機</button></div></div>
   </div>
+  <div class="field"><label>編曲變化</label><select data-local-arrangement>
+    <option value="evolving" ${r.arrangement==='evolving'?'selected':''}>進展式 · 主題與和聲變奏（推薦）</option>
+    <option value="cinematic" ${r.arrangement==='cinematic'?'selected':''}>電影感 · 更多層次與高潮</option>
+    <option value="classic" ${r.arrangement==='classic'?'selected':''}>經典循環 · V3.0 舊引擎</option>
+  </select></div>
+  <p class="subtle">V3.1 讓不同段落改變和弦走向、旋律節奏、配器、鼓組與力度，並保留主題辨識度。</p>
   <p class="subtle">使用已儲存的 BPM 與編曲段落；自訂曲風及心情文字仍供外部 AI 提示詞使用，本機則採上方配器。</p>
   <div class="actions"><button type="button" class="btn primary" data-local-action="generate">生成原創音檔</button><button type="button" class="btn" data-local-action="cover">生成專輯封面</button></div>
   <progress data-local-progress value="0" max="100" hidden></progress>
@@ -62,14 +68,14 @@ export function mountLocalProduction(panel:HTMLElement,track:Track,attach:Attach
   let loadEpoch=0;
   const base=trackRecipe(track), fileBase=safeName(track.title);
   function recipe():LocalRecipe{
-    return sanitizeRecipe({...base,seed:q<HTMLInputElement>('[data-local-seed]').valueAsNumber,seconds:Number(q<HTMLSelectElement>('[data-local-duration]').value),profile:q<HTMLSelectElement>('[data-local-profile]').value});
+    return sanitizeRecipe({...base,seed:q<HTMLInputElement>('[data-local-seed]').valueAsNumber,seconds:Number(q<HTMLSelectElement>('[data-local-duration]').value),profile:q<HTMLSelectElement>('[data-local-profile]').value,arrangement:q<HTMLSelectElement>('[data-local-arrangement]').value as ArrangementMode});
   }
   function message(value:string){if(!disposed)status.textContent=value;}
   function setBusy(on:boolean){
     busy=on;for(const a of controls)button(a).disabled=on;
     button('attachAudio').disabled=on||!audio||track.released;
     button('attachCover').disabled=on||track.released;
-    for(const selector of ['[data-local-profile]','[data-local-duration]','[data-local-seed]','[data-local-ratio]','[data-local-video-duration]'])q<HTMLInputElement|HTMLSelectElement>(selector).disabled=on;
+    for(const selector of ['[data-local-profile]','[data-local-arrangement]','[data-local-duration]','[data-local-seed]','[data-local-ratio]','[data-local-video-duration]'])q<HTMLInputElement|HTMLSelectElement>(selector).disabled=on;
     // Cancel is safe while rendering or recording, not while persisting a media file.
     button('cancel').hidden=!on||(!worker&&!videoStop);
   }
@@ -87,7 +93,7 @@ export function mountLocalProduction(panel:HTMLElement,track:Track,attach:Attach
   function startAudio(){
     resetPreview();const r=recipe(), epoch=++loadEpoch;
     try{
-      worker=new ComposerWorker();setBusy(true);progress.hidden=false;progress.value=0;message('正在本機合成…');
+      worker=new ComposerWorker();setBusy(true);progress.hidden=false;progress.value=0;message(r.arrangement==='classic'?'正在合成經典循環…':'正在生成段落、和聲、旋律及配器…');
       worker.onerror=e=>{if(epoch!==loadEpoch||disposed)return;worker?.terminate();worker=null;setBusy(false);progress.hidden=true;message('生成失敗：'+(e.message||'瀏覽器 Worker 錯誤'));};
       worker.onmessage=(event:MessageEvent<{progress?:number;error?:string;audio?:ArrayBuffer}>)=>{
         if(epoch!==loadEpoch||disposed)return;

@@ -1,5 +1,7 @@
+import { renderEvolvingWav } from './evolvingRenderer.ts';
 export type LocalProfile = 'night' | 'space' | 'lofi' | 'tech';
-export interface LocalRecipe { bpm: number; seconds: number; seed: number; sections: string[]; profile: LocalProfile }
+export type ArrangementMode = 'evolving' | 'cinematic' | 'classic';
+export interface LocalRecipe { arrangement?: ArrangementMode; bpm: number; seconds: number; seed: number; sections: string[]; profile: LocalProfile }
 const labels: Record<string,string> = { intro:'Intro',motif:'Theme A',build:'Build',variation:'Variation',bridge:'Bridge',climax:'Climax',outro:'Outro' };
 export function localSeed(id: string): number {
   let h=2166136261; for(const c of id) h=Math.imul(h^c.charCodeAt(0),16777619);
@@ -10,17 +12,19 @@ export function trackRecipe(track: {id:string;genre:string;bpm:number;duration:s
   const m=/^(\d{1,2}):(\d{2})$/.exec(track.duration);
   const preferred = ['night','space','lofi','tech'].includes(track.genre) ? track.genre as LocalProfile : 'night';
   const secs=m?Number(m[1])*60+Number(m[2]):180;
-  return sanitizeRecipe({bpm:track.bpm, seconds:secs, seed:old?.seed||localSeed(track.id), profile:old?.profile||preferred, sections:track.structure.map(x=>labels[x]||x)});
+  return sanitizeRecipe({bpm:track.bpm, seconds:secs, seed:old?.seed||localSeed(track.id), profile:old?.profile||preferred, sections:track.structure.map(x=>labels[x]||x), arrangement:old?.arrangement||'evolving'});
 }
 export function sanitizeRecipe(r: unknown): LocalRecipe {
   const x=(r&&typeof r==='object'?r:{}) as Partial<LocalRecipe>;
   const bound=(v: unknown, fallback:number, lo:number, hi:number)=>Math.max(lo,Math.min(hi,Math.round(Number(v)||fallback)));
   const sections=Array.isArray(x.sections)?x.sections.filter(y=>Object.values(labels).includes(y)).slice(0,7):[];
-  return {bpm:bound(x.bpm,88,40,200),seconds:bound(x.seconds,180,15,300),seed:bound(x.seed,1,1,2147483647),profile:['night','space','lofi','tech'].includes(String(x.profile))?x.profile!:'night',sections:sections.length?sections:['Intro','Theme A','Build','Variation','Outro']};
+  return {arrangement:x.arrangement==='classic'||x.arrangement==='cinematic'?x.arrangement:'evolving',bpm:bound(x.bpm,88,40,200),seconds:bound(x.seconds,180,15,300),seed:bound(x.seed,1,1,2147483647),profile:['night','space','lofi','tech'].includes(String(x.profile))?x.profile!:'night',sections:sections.length?sections:['Intro','Theme A','Build','Variation','Outro']};
 }
 /** Pure, seeded local procedural composition. No external samples or services. */
 export function composeWav(recipe: LocalRecipe, onProgress: (percent:number)=>void=()=>{}): ArrayBuffer {
- const r=sanitizeRecipe(recipe),genre=r.profile;
+ const r=sanitizeRecipe(recipe);
+ if(r.arrangement!=='classic')return renderEvolvingWav(r,onProgress);
+ const genre=r.profile;
  const sr=44100,n=Math.floor(r.seconds*sr),L=new Float32Array(n),R=new Float32Array(n),TAU=2*Math.PI;
  let seed=r.seed>>>0;function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
  const beat=60/r.bpm, bar=beat*4, total=Math.ceil(r.seconds/bar);

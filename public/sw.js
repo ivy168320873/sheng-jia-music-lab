@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sj-music-lab-v3-cache-1';
+const CACHE_NAME = 'sj-music-lab-v31-cache-1';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg'];
 
 self.addEventListener('install', (event) => {
