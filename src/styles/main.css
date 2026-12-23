@@ -1311,3 +1311,20 @@ td.title-col {
 .local-production .btn{white-space:normal}
 .local-production [data-local-seed]{min-width:0}
 @media(max-width:640px){.local-production{padding:12px}.local-production .actions{row-gap:8px}.local-production .track-summary{flex-wrap:wrap}}
+
+.studio-switch { margin-bottom: 18px; }
+#open-studio { display:grid; gap:16px; max-width:1000px; margin:0 auto; }
+.open-intro { display:flex; gap:12px; justify-content:space-between; align-items:flex-start; margin-bottom:18px; }
+.open-intro h2 {font-size:24px;margin:0 0 6px}
+.open-intro p {margin:0}
+#ace-prompt {min-height:158px;line-height:1.6}
+.ace-details { border:1px solid var(--line); border-radius:12px;padding:14px;margin:12px 0; }
+.ace-details summary {cursor:pointer;font-weight:650;}
+.ace-details[open] summary {margin-bottom:14px;}
+.ace-check {display:flex;align-items:center;gap:8px;}
+.ace-check input {width:auto;}
+.ace-status {border-radius:10px; background:var(--input-bg);padding:12px;margin:14px 0; overflow-wrap:anywhere;color:var(--muted);font-size:13px;}
+.ace-take {border-top:1px solid var(--line); padding:16px 0;}
+.ace-take audio {width:100%;display:block;margin:12px 0;}
+.ace-take .actions {flex-wrap:wrap}
+#open-studio [hidden] {display:none!important}

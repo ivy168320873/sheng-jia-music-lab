@@ -13,7 +13,7 @@ export interface CreateViewState {
 }
 
 export function renderCreate(state: AppState, ui: CreateViewState): string {
-  const genres = getAllGenres(state);
+  const genres = getAllGenres(state).filter(g=>g.id!=='open');
   const currentGenre = getGenreById(state, ui.genreId);
   const activeSections = STRUCTURE_PRESETS.filter((s) => ui.structure.includes(s.id));
 
@@ -102,7 +102,7 @@ export function renderCreate(state: AppState, ui: CreateViewState): string {
           <button class="btn primary" type="submit">產生多平台創作企劃</button>
         </div>
         <p class="subtle" style="margin-top:10px;margin-bottom:0">
-          本機引擎組裝 Noiz / Suno / Udio 與封面提示詞。加入曲庫後可直接生成原創 WAV、封面和影片（不需付費 API）。
+          本機引擎組裝 Noiz / Suno / Udio 與封面提示詞。舊版本機程序化合成可產出 WAV、封面和影片（非生成式 AI）。
         </p>
       </form>
 

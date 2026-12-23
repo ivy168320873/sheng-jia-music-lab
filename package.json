@@ -1,12 +1,13 @@
 {
   "name": "sheng-jia-music-lab",
   "private": true,
-  "version": "3.1.0",
+  "version": "4.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
+    "studio": "node scripts/local-studio.mjs",
     "test": "vitest run"
   },
   "devDependencies": {

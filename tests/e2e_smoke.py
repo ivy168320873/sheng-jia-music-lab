@@ -1,6 +1,7 @@
 import http.server
 import json
 import math
+import shutil
 import socketserver
 import struct
 import tempfile
@@ -77,7 +78,7 @@ def run_e2e():
         make_test_png(png_path, size=1500)  # 1500x1500 square (warn, fast to decode)
 
         with sync_playwright() as p:
-            browser = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+            browser = p.chromium.launch(executable_path=shutil.which("google-chrome") or shutil.which("chromium"), args=["--no-sandbox"])
             context = browser.new_context(viewport={"width": 1280, "height": 900}, accept_downloads=True)
             page = context.new_page()
             page.on("pageerror", lambda e: errors.append(f"PAGEERROR: {e}"))
@@ -95,6 +96,7 @@ def run_e2e():
 
             # 1. Create view: custom genre + multi-tool prompts
             page.get_by_role("button", name="開始創作企劃").click()
+            page.get_by_role("button", name="舊版企劃工具").click()
             page.get_by_role("button", name="+ 新增自訂曲風", exact=True).click()
             page.locator("#mg-name").fill("午夜爵士")
             page.locator("#mg-en").fill("Midnight Jazz")

@@ -69,6 +69,11 @@ export const BUILTIN_GENRES: Genre[] = [
       'Refined Frequency',
     ],
   },
+  {
+    id: 'open', name: '自由 AI 創作', en: 'Open Music AI',
+    tone: 'linear-gradient(145deg,#a7b9ff,#5266a1)',
+    instrument: '', tempo: 0, mood: '', titles: [],
+  },
 ];
 
 export const RELEASE_CHECKS: Array<[CheckKey, string, string]> = [
@@ -82,7 +87,7 @@ export const RELEASE_CHECKS: Array<[CheckKey, string, string]> = [
 
 export const PAGES: Array<{ id: PageId; label: string; shortLabel: string; heading: string }> = [
   { id: 'dash', label: '總覽', shortLabel: '總覽', heading: '工作總覽' },
-  { id: 'create', label: '創作', shortLabel: '創作', heading: '音樂創作企劃' },
+  { id: 'create', label: '創作', shortLabel: '創作', heading: '音樂創作工作室' },
   { id: 'library', label: '曲庫', shortLabel: '曲庫', heading: '原創作品曲庫' },
   { id: 'release', label: '發行', shortLabel: '發行', heading: '發行與授權管理' },
   { id: 'promo', label: '影音推廣', shortLabel: '推廣', heading: '影音連動與推廣' },

@@ -22,7 +22,8 @@ export function renderLocalProduction(track:Track):string{
   const r=trackRecipe(track);
   const full=r.seconds;
   return `<section class="local-production" data-local-production="${escapeHTML(track.id)}">
-  <div class="track-summary"><div><h3>V3.1 進展式音樂製作</h3><p class="subtle">本機程序化合成 · 44.1 kHz / 16-bit / Stereo WAV · 不需 API Key</p></div><span class="pill ok">0 API 費用</span></div>
+  <div class="track-summary"><div><h3>${track.genre==='open'?'封面與影音工具':'V3.1 舊版程序化音樂製作'}</h3><p class="subtle">本機程序化合成 · 44.1 kHz / 16-bit / Stereo WAV · 不需 API Key</p></div><span class="pill ok">0 API 費用</span></div>
+  ${track.genre==='open'?'<div class="note">此曲目來自開放式 AI，保留原始音檔；可使用封面與影片工具。若要重新作曲，請回到開放式 AI 創作頁。</div>':''}
   ${track.released?'<div class="note">已發行曲目可產生與下載試聽版本，但禁止在此直接覆蓋發行音檔或封面。請建立新曲目。</div>':''}
   <div class="formrows-3">
   <div class="field"><label>本機配器</label><select data-local-profile>${Object.entries(profileNames).map(([id,label])=>`<option value="${id}" ${id===r.profile?'selected':''}>${label}</option>`).join('')}</select></div>
@@ -36,7 +37,7 @@ export function renderLocalProduction(track:Track):string{
   </select></div>
   <p class="subtle">V3.1 讓不同段落改變和弦走向、旋律節奏、配器、鼓組與力度，並保留主題辨識度。</p>
   <p class="subtle">使用已儲存的 BPM 與編曲段落；自訂曲風及心情文字仍供外部 AI 提示詞使用，本機則採上方配器。</p>
-  <div class="actions"><button type="button" class="btn primary" data-local-action="generate">生成原創音檔</button><button type="button" class="btn" data-local-action="cover">生成專輯封面</button></div>
+  <div class="actions"><button type="button" class="btn primary" data-local-action="generate" ${track.genre==='open'?'disabled':''}>舊版合成音檔</button><button type="button" class="btn" data-local-action="cover">生成專輯封面</button></div>
   <progress data-local-progress value="0" max="100" hidden></progress>
   <div class="subtle" data-local-status role="status">選擇 15 或 30 秒先試聽，或直接生成完整曲目。</div>
   <audio data-local-audio controls preload="metadata" hidden></audio>
@@ -73,7 +74,8 @@ export function mountLocalProduction(panel:HTMLElement,track:Track,attach:Attach
   function message(value:string){if(!disposed)status.textContent=value;}
   function setBusy(on:boolean){
     busy=on;for(const a of controls)button(a).disabled=on;
-    button('attachAudio').disabled=on||!audio||track.released;
+    button('generate').disabled=on||track.genre==='open';
+    button('attachAudio').disabled=on||!audio||track.released||track.genre==='open';
     button('attachCover').disabled=on||track.released;
     for(const selector of ['[data-local-profile]','[data-local-arrangement]','[data-local-duration]','[data-local-seed]','[data-local-ratio]','[data-local-video-duration]'])q<HTMLInputElement|HTMLSelectElement>(selector).disabled=on;
     // Cancel is safe while rendering or recording, not while persisting a media file.
@@ -91,6 +93,7 @@ export function mountLocalProduction(panel:HTMLElement,track:Track,attach:Attach
     if(!disposed){setBusy(false);progress.hidden=true;message('已取消，原有曲庫音檔未受影響。');}
   }
   function startAudio(){
+    if(track.genre==='open')return;
     resetPreview();const r=recipe(), epoch=++loadEpoch;
     try{
       worker=new ComposerWorker();setBusy(true);progress.hidden=false;progress.value=0;message(r.arrangement==='classic'?'正在合成經典循環…':'正在生成段落、和聲、旋律及配器…');

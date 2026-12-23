@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sj-music-lab-v31-cache-1';
+const CACHE_NAME = 'sj-music-lab-v40-cache-1';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -37,7 +37,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/ace/')) return;
 
   // Navigation requests: network first with offline fallback
   if (req.mode === 'navigate') {

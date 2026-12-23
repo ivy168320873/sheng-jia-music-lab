@@ -309,10 +309,10 @@ export function validateAndMigrateState(raw: unknown): AppState {
       id: tid,
       title: cleanText(t.title, 200) || 'Untitled Track',
       genre: validGenre,
-      bpm: Math.min(200, Math.max(40, clampNum(t.bpm, 88))),
+      bpm: validGenre==='open'?Math.min(300,Math.max(0,clampNum(t.bpm,0))):Math.min(200, Math.max(40, clampNum(t.bpm, 88))),
       duration: cleanText(t.duration, 16) || '3:00',
       moodNote: cleanText(t.moodNote, 600),
-      structure: Array.isArray(t.structure) && t.structure.length > 0
+      structure: Array.isArray(t.structure) && (t.structure.length > 0 || validGenre==='open')
         ? t.structure.slice(0, 12).map((s) => cleanText(s, 40)).filter(Boolean)
         : [...DEFAULT_STRUCTURE],
       prompt: cleanText(t.prompt),

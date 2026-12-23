@@ -161,7 +161,7 @@ function renderTrackStudioEditor(state: AppState, track: Track, tab: LibraryView
             </div>
             <div class="field">
               <label for="edit-bpm">節奏 BPM</label>
-              <input id="edit-bpm" type="number" min="40" max="200" value="${track.bpm}" />
+              <input id="edit-bpm" type="number" min="${track.genre==='open'?0:40}" max="${track.genre==='open'?300:200}" value="${track.bpm}" />
             </div>
           </div>
 
@@ -370,7 +370,7 @@ export function renderLibrary(state: AppState, ui: LibraryViewState): string {
                         <div class="cover-thumb" data-cover-slot="${escapeHTML(t.id)}" style="background:${escapeHTML(g.tone)}">♪</div>
                         <div>
                           <strong>${escapeHTML(t.title)}</strong>
-                          <div class="muted" style="font-size:12px">${escapeHTML(g.name)} · ${t.bpm} BPM · ${escapeHTML(t.duration)}</div>
+                          <div class="muted" style="font-size:12px">${escapeHTML(g.name)} · ${t.bpm?t.bpm+' BPM':'BPM 未確認'} · ${escapeHTML(t.duration)}</div>
                           <div class="actions" style="gap:5px;margin-top:4px">
                             ${t.audioQc ? qcBadge(t.audioQc.status, '音檔') : ''}
                             ${t.coverQc ? qcBadge(t.coverQc.status, '封面') : ''}

@@ -1,6 +1,42 @@
-# SHENG JIA MUSIC LAB · V3.1 (Evolving Arrangement + PWA Studio)
+# SHENG JIA MUSIC LAB · V4.0 (Open Music AI + PWA Studio)
 
 面向原創音樂製作、合規發行自查、90 天分潤實驗追蹤與 **SHENG JIA AUTO LAB** 影音配樂連動的本機優先 PWA 工作台。
+
+
+## V4.0 本機 AI 引擎安裝
+
+V4.0 **不使用原本的固定和弦或程序化合成替代 AI**。開放式創作會向 ACE-Step 1.5 REST API 送出實際生成任務，輪詢任務結果，取得 WAV 音檔。未啟動引擎時不會產生音樂。原曲庫、發行、QC、提示詞工具及舊合成器保留。
+
+### 1. 電腦啟動 ACE-Step
+依照官方 [安裝與硬體指引](https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/INSTALL.md) 選擇 Windows、macOS 或 Linux 安裝方式。一般安裝流程（需要 Git、uv，及相容的 Python/硬體；AMD、Apple Silicon 請依官方專用步驟）：
+
+```bash
+git clone https://github.com/ACE-Music/ACE-Step-1.5.git
+cd ACE-Step-1.5
+uv sync
+uv run acestep-api
+```
+
+預設 API 在 127.0.0.1:8001。首次模型下載及生成時間依網路、模型、GPU/記憶體而異。AI 自動歌詞與模型音樂規劃需要已載入 5Hz 語言模型；若硬體不足，先取消進階設定的音樂規劃，使用純音樂或自訂歌詞測試。官方 API 規格：[API.md](https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/API.md)。
+
+### 2. 同一台電腦啟動 MUSIC LAB
+另一個終端機（Node.js 22+）：
+
+```bash
+git clone https://github.com/ivy168320873/sheng-jia-music-lab.git
+cd sheng-jia-music-lab
+npm ci
+npm run build
+npm run studio
+```
+
+開啟 **http://127.0.0.1:8787**，在「創作 → 生成引擎設定 → 測試連線」確認模型狀態，再填寫自由描述開始生成。預設同源橋接 /ace 不需要 CORS；若 ACE-Step 啟用了金鑰，可設定本機環境變數 `ACESTEP_API_KEY` 或在頁面輸入。橋接只綁定本機 127.0.0.1，勿直接公開至網際網路。服務重啟後舊任務可能無法重新下載；先收錄曲庫或下載 WAV。可用 `ACESTEP_API_PORT` 改變引擎連接埠。
+
+### 3. 使用原本 GitHub Pages 網站
+在「生成引擎設定」輸入你有權存取的 ACE-Step 1.5 HTTPS API 網址（需要該來源允許 GitHub Pages 的 CORS、有效 TLS，並設置認證及流量限制）。請勿直接將未防護的 ACE-Step 公開，也不要將付費服務金鑰寫進 repo。金鑰只存在本次頁面記憶體；不自動購買 API 或租用 GPU。GitHub Pages 本身沒有 GPU 模型運算；iPhone 的 localhost 不是電腦。若要手機跨裝置生成，需要額外配置私人可連線的 HTTPS 運算後端。**本機工作台與 GitHub Pages 為不同瀏覽器來源，曲庫與媒體不會自動同步**；可匯出 JSON 備份及個別音檔。
+
+### 4. 創作操作
+自然語言描述不限音樂類型；調性、BPM、拍號、種子預設不指定。支援純音樂、自訂歌詞、AI 構思歌詞，1 或 2 首、10–600 秒（實際長度和批次能力依模型/硬體而定）。停止等待只中斷前端，不保證取消伺服器任務；可繼續查詢。音質檢測不等同於原創性或授權保證，商用與獨立發行前須確認模型、素材、發行商及平台條款。開源模型可免逐首 API 費，仍可能產生設備、電費或主機成本。
 
 ## V3.1 編曲變化升級
 

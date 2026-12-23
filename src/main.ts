@@ -1,3 +1,4 @@
+import { mountOpenStudio } from './components/openStudio';
 import { mountLocalProduction } from './components/localProduction';
 import './styles/main.css';
 import { mountAudioPlayer, stopActiveAudio } from './components/audioPlayer';
@@ -236,8 +237,11 @@ function updateFinanceLiveOutput(): void {
 }
 
 let disposeLocalProduction: (()=>void)|null=null;
+let disposeOpenStudio: (()=>void)|null=null;
+let creativeMode: 'open'|'legacy'='open';
 function render(): void {
   disposeLocalProduction?.(); disposeLocalProduction=null;
+  disposeOpenStudio?.(); disposeOpenStudio=null;
   const navEl = q('#main-nav');
   if (navEl) {
     navEl.innerHTML = PAGES.map((p) => {
@@ -276,13 +280,38 @@ function render(): void {
 
   if (viewEl) {
     if (page === 'dash') viewEl.innerHTML = renderDashboard(state);
-    else if (page === 'create') viewEl.innerHTML = renderCreate(state, createUi);
+    else if (page === 'create') viewEl.innerHTML = `<div class="studio-switch tabs"><button class="tab-btn ${creativeMode==='open'?'active':''}" data-creative-mode="open" type="button">開放式 AI 創作</button><button class="tab-btn ${creativeMode==='legacy'?'active':''}" data-creative-mode="legacy" type="button">舊版企劃工具</button></div>`+(creativeMode==='open'?'<div id="open-studio"></div>':renderCreate(state,createUi));
     else if (page === 'library') viewEl.innerHTML = renderLibrary(state, libraryUi);
     else if (page === 'release') viewEl.innerHTML = renderRelease(state);
     else if (page === 'promo') viewEl.innerHTML = renderPromo(state, promoUi);
     else if (page === 'finance') viewEl.innerHTML = renderFinance(state, financeUi);
   }
 
+  const openStudio=q<HTMLElement>('#open-studio');
+  if(openStudio) disposeOpenStudio=mountOpenStudio(openStudio,async (input,result,file)=>{
+    const workspace=state;
+    const qc=await analyzeAudioFile(file);
+    if(state!==workspace)throw new Error('資料已還原或變更，請重新收錄。');
+    const id=generateId(), seconds=Math.round(qc.durationSec), title=input.title.trim()||'AI 原創作品';
+    const model=String(result.dit_model||'ACE-Step 1.5').slice(0,120);
+    const tempo=Number(result.metas?.bpm||input.bpm||0);
+    const t:Track={id,title,genre:'open',bpm:Number.isFinite(tempo)&&tempo>=30&&tempo<=300?Math.round(tempo):0,
+      duration:Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'),moodNote:input.prompt.slice(0,600),
+      structure:[],prompt:input.prompt,promptSunoStyle:'',promptSunoStructure:'',promptUdio:'',
+      cover:'Original square album artwork for '+title+'. No logos or copyrighted characters.',
+      provider:'ACE-Step 1.5 / '+model,license:'',checks:Object.fromEntries(RELEASE_CHECKS.map(([k])=>[k,false])) as Record<CheckKey,boolean>,
+      released:false,date:'',url:'',notes:'【開放式 AI 生成紀錄】\n' + JSON.stringify({input,returnedPrompt:result.prompt,returnedLyrics:result.lyrics,metas:result.metas,seed:result.seed_value,model,lmModel:result.lm_model},null,2).slice(0,8500)+'\n授權與發行資格尚未確認。',
+      streams:0,monthlyStreams:[],takes:[],meta:{...defaultMetadata(state.settings),instrumental:input.voice==='instrumental',
+        language:input.voice==='instrumental'?'Instrumental':input.language,aiDisclosure:'generated',aiToolVersion:model},
+      audioQc:qc,coverQc:null,created:new Date().toISOString()};
+    await saveMediaFile(id,'audio',file);
+    if(state!==workspace){await deleteSingleMedia(id,'audio');throw new Error('資料已變更，請重試。');}
+    state.tracks.unshift(t);
+    if(!persist()){state.tracks=state.tracks.filter(x=>x.id!==id);await deleteSingleMedia(id,'audio');throw new Error('曲庫儲存失敗，請下載音檔備份。');}
+    toast('已收錄 AI 原創音檔與音質檢測結果');void refreshStorageBadge();
+    const libButton=q<HTMLElement>('button[data-nav="library"]');
+    if(libButton){let badge=libButton.querySelector('.nav-badge');if(!badge){badge=document.createElement('span');badge.className='nav-badge';libButton.append(badge);}badge.textContent=String(state.tracks.length);}
+  });
   const productionPanel=q<HTMLElement>('[data-local-production]');
   const productionTrack=productionPanel?state.tracks.find(t=>t.id===productionPanel.dataset.localProduction):null;
   if(productionPanel&&productionTrack){
@@ -389,6 +418,10 @@ document.addEventListener('click', async (e) => {
   if (btn.dataset.nav) {
     go(btn.dataset.nav as PageId);
     return;
+  }
+
+  if(btn.dataset.creativeMode==='open'||btn.dataset.creativeMode==='legacy'){
+    creativeMode=btn.dataset.creativeMode;render();return;
   }
 
   // Genre select
@@ -890,7 +923,7 @@ document.addEventListener('submit', (e) => {
     }
     track.title = title;
     track.genre = q<HTMLSelectElement>('#edit-genre')?.value || track.genre;
-    track.bpm = Math.min(200, Math.max(40, clampNum(q<HTMLInputElement>('#edit-bpm')?.value, track.bpm)));
+    track.bpm = track.genre==='open'?Math.min(300,Math.max(0,clampNum(q<HTMLInputElement>('#edit-bpm')?.value,track.bpm))):Math.min(200, Math.max(40, clampNum(q<HTMLInputElement>('#edit-bpm')?.value, track.bpm)));
     track.duration = q<HTMLInputElement>('#edit-duration')?.value.trim() || track.duration;
     track.streams = clampNum(q<HTMLInputElement>('#edit-streams')?.value, track.streams);
     track.notes = q<HTMLTextAreaElement>('#edit-notes')?.value ?? '';
@@ -1274,7 +1307,7 @@ if ('serviceWorker' in navigator && window.location.protocol.startsWith('http'))
 // Initial Render
 render();
 if (initial.migratedFromV1) {
-  toast('已自動將你的 V1.0 本機資料升級至 V3.1 工作區！');
+  toast('已自動將你的 V1.0 本機資料升級至 V4.0 工作區！');
 } else if (initial.error) {
-  toast('無法載入舊資料，已開啟空白 V3.1 工作區。');
+  toast('無法載入舊資料，已開啟空白 V4.0 工作區。');
 }
