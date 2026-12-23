@@ -1,3 +1,5 @@
+import type { LocalRecipe } from './core/localComposer';
+
 export type PageId = 'dash' | 'create' | 'library' | 'release' | 'promo' | 'finance';
 
 export type CheckKey = 'plan' | 'distribution' | 'original' | 'quality' | 'art' | 'policy';
@@ -98,6 +100,7 @@ export interface Track {
   monthlyStreams: StreamSnapshot[];
   takes: TrackTake[];
   meta: TrackMetadata;
+  localRecipe?: LocalRecipe;
   audioQc: AudioQcResult | null;
   coverQc: CoverQcResult | null;
   created: string;

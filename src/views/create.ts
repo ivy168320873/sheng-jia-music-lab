@@ -70,7 +70,7 @@ export function renderCreate(state: AppState, ui: CreateViewState): string {
           <div class="field">
             <label for="create-duration">目標長度</label>
             <select id="create-duration">
-              ${['2:30', '3:00', '3:30', '4:00', '5:00']
+              ${['0:15', '0:30', '1:00', '2:30', '3:00', '3:30', '4:00', '5:00']
                 .map(
                   (d) =>
                     `<option value="${d}" ${(ui.draft?.duration ?? '3:00') === d ? 'selected' : ''}>${d}</option>`
@@ -102,7 +102,7 @@ export function renderCreate(state: AppState, ui: CreateViewState): string {
           <button class="btn primary" type="submit">產生多平台創作企劃</button>
         </div>
         <p class="subtle" style="margin-top:10px;margin-bottom:0">
-          本機引擎即時組裝 Noiz / Suno / Udio 與 1:1 封面提示詞，不呼叫付費 AI API，也不直接生成音檔。
+          本機引擎組裝 Noiz / Suno / Udio 與封面提示詞。加入曲庫後可直接生成原創 WAV、封面和影片（不需付費 API）。
         </p>
       </form>
 
@@ -184,7 +184,7 @@ export function renderPromptOutput(state: AppState, draft: Track, activeTab: Pro
     </div>
     ${bodyHtml}
     <div class="actions" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft)">
-      <button class="btn primary" type="button" data-act="save-draft">加入作品曲庫</button>
+      <button class="btn primary" type="button" data-act="save-draft">加入作品曲庫並開始製作</button>
     </div>
   `;
 }

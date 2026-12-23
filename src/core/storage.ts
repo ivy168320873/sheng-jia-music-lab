@@ -1,3 +1,4 @@
+import { sanitizeRecipe } from './localComposer';
 import { BUILTIN_GENRES, DEFAULT_STRUCTURE, RELEASE_CHECKS } from '../data/presets';
 import type {
   AppState,
@@ -330,6 +331,7 @@ export function validateAndMigrateState(raw: unknown): AppState {
       monthlyStreams,
       takes,
       meta,
+      ...(t.localRecipe && typeof t.localRecipe === 'object' ? {localRecipe:sanitizeRecipe(t.localRecipe)} : {}),
       audioQc: sanitizeAudioQc(t.audioQc),
       coverQc: sanitizeCoverQc(t.coverQc),
       created: cleanText(t.created, 40) || new Date().toISOString(),

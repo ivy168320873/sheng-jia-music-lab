@@ -1,3 +1,4 @@
+import { mountLocalProduction } from './components/localProduction';
 import './styles/main.css';
 import { mountAudioPlayer, stopActiveAudio } from './components/audioPlayer';
 import { computeFinanceSimulation } from './core/analytics';
@@ -234,7 +235,9 @@ function updateFinanceLiveOutput(): void {
   }
 }
 
+let disposeLocalProduction: (()=>void)|null=null;
 function render(): void {
+  disposeLocalProduction?.(); disposeLocalProduction=null;
   const navEl = q('#main-nav');
   if (navEl) {
     navEl.innerHTML = PAGES.map((p) => {
@@ -280,6 +283,38 @@ function render(): void {
     else if (page === 'finance') viewEl.innerHTML = renderFinance(state, financeUi);
   }
 
+  const productionPanel=q<HTMLElement>('[data-local-production]');
+  const productionTrack=productionPanel?state.tracks.find(t=>t.id===productionPanel.dataset.localProduction):null;
+  if(productionPanel&&productionTrack){
+    disposeLocalProduction=mountLocalProduction(productionPanel,productionTrack,async(kind,file,recipe)=>{
+      if(!state.tracks.includes(productionTrack)||productionTrack.released)throw new Error('作品已變更或發行，請重新整理。');
+      if(kind==='audio'){
+        const qc=await analyzeAudioFile(file);
+        if(!state.tracks.includes(productionTrack)||productionTrack.released)throw new Error('作品已變更。');
+        await saveMediaFile(productionTrack.id,'audio',file);
+        stopActiveAudio();
+        productionTrack.audioQc=qc;
+        productionTrack.localRecipe=recipe;
+        productionTrack.bpm=recipe.bpm;
+        productionTrack.duration=Math.floor(recipe.seconds/60)+':'+String(recipe.seconds%60).padStart(2,'0');
+        if(productionTrack.provider||productionTrack.license){
+          productionTrack.notes += '\n\n【採用新本機音檔前的原始權利紀錄】\n生成工具：'+productionTrack.provider+'\n授權憑證：'+productionTrack.license;
+        }
+        productionTrack.provider='SHENG JIA MUSIC LAB V3.0（本機程序化合成）';
+        productionTrack.license='';
+        productionTrack.meta.aiToolVersion='SHENG JIA MUSIC LAB V3.0 (procedural composition)';
+        for(const [key] of RELEASE_CHECKS)productionTrack.checks[key]=false;
+      }else{
+        const qc=await analyzeCoverFile(file);
+        if(!state.tracks.includes(productionTrack)||productionTrack.released)throw new Error('作品已變更。');
+        await saveMediaFile(productionTrack.id,'cover',file);
+        revokeCoverCache(productionTrack.id);
+        productionTrack.coverQc=qc;
+        productionTrack.checks.art=false;
+      }
+      const ok=persist();render();if(!ok)throw new Error('媒體已儲存，但曲庫設定儲存失敗，請備份資料。');
+    },toast);
+  }
   void hydrateCoverSlots();
   void hydrateAudioPlayer();
   void refreshStorageBadge();
@@ -644,17 +679,17 @@ document.addEventListener('click', async (e) => {
       break;
     case 'backup':
       downloadTextFile(
-        `SHENG_JIA_MUSIC_LAB_v2_backup_${todayTaipei()}.json`,
+        `SHENG_JIA_MUSIC_LAB_v3_backup_${todayTaipei()}.json`,
         JSON.stringify(state, null, 2),
         'application/json'
       );
-      toast('已匯出 V2.0 JSON 備份（不含本機大檔音訊）');
+      toast('已匯出 V3.0 JSON 備份（不含本機大檔音訊）');
       break;
     case 'import':
       q<HTMLInputElement>('#importInput')?.click();
       break;
     case 'csv':
-      downloadTextFile('SHENG_JIA_MUSIC_LAB_曲庫_V2.csv', buildLibraryCsv(state), 'text/csv;charset=utf-8');
+      downloadTextFile('SHENG_JIA_MUSIC_LAB_曲庫_V3.csv', buildLibraryCsv(state), 'text/csv;charset=utf-8');
       toast('已匯出曲庫 CSV');
       break;
     case 'close-editor':
@@ -1195,7 +1230,7 @@ document.addEventListener('change', async (e) => {
         libraryUi.editingId = null;
         persist();
         go('dash');
-        toast(parsed.version === 2 ? '已還原 V2.0 工作區備份' : '已自動升級並還原 V1.0 備份至 V2.0');
+        toast(parsed.version === 2 ? '已還原相容工作區備份' : '已自動升級並還原 V1.0 備份至 V3.0');
       }
     } catch (err) {
       toast(`還原失敗：${err instanceof Error ? err.message : '格式錯誤'}`);
@@ -1239,7 +1274,7 @@ if ('serviceWorker' in navigator && window.location.protocol.startsWith('http'))
 // Initial Render
 render();
 if (initial.migratedFromV1) {
-  toast('已自動將你的 V1.0 本機資料升級至 V2.0 工作區！');
+  toast('已自動將你的 V1.0 本機資料升級至 V3.0 工作區！');
 } else if (initial.error) {
-  toast('無法載入舊資料，已開啟空白 V2.0 工作區。');
+  toast('無法載入舊資料，已開啟空白 V3.0 工作區。');
 }

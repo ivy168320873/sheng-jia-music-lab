@@ -1,3 +1,4 @@
+import { renderLocalProduction } from '../components/localProduction';
 import { escapeHTML, formatDuration, formatNumber } from '../core/format';
 import { formatBytes } from '../core/mediaDb';
 import {
@@ -47,7 +48,7 @@ function renderTrackStudioEditor(state: AppState, track: Track, tab: LibraryView
       </div>
 
       <div class="tabs">
-        <button type="button" class="tab-btn ${tab === 'studio' ? 'active' : ''}" data-editor-tab="studio">音檔檢測・封面・數據</button>
+        <button type="button" class="tab-btn ${tab === 'studio' ? 'active' : ''}" data-editor-tab="studio">音樂製作・檢測・數據</button>
         <button type="button" class="tab-btn ${tab === 'prompts' ? 'active' : ''}" data-editor-tab="prompts">多平台提示詞</button>
         <button type="button" class="tab-btn ${tab === 'takes' ? 'active' : ''}" data-editor-tab="takes">版本 A/B 紀錄 (${track.takes.length})</button>
       </div>
@@ -55,6 +56,7 @@ function renderTrackStudioEditor(state: AppState, track: Track, tab: LibraryView
       ${
         tab === 'studio'
           ? `
+        ${renderLocalProduction(track)}
         <div class="grid two" style="margin-bottom:16px">
           <div>
             <div class="track-summary" style="margin-bottom:8px">

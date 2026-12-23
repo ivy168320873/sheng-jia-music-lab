@@ -72,7 +72,7 @@ export function renderDashboard(state: AppState): string {
   return `
     <section class="hero">
       <div>
-        <div class="hero-eyebrow">90 天原創音樂實驗 · V2.0 STUDIO</div>
+        <div class="hero-eyebrow">90 天原創音樂實驗 · V3.0 STUDIO</div>
         <h2>先做能被聽見、可合規發行的作品。</h2>
         <p>從深夜駕駛與科技氛圍切入，結合本機音質／封面檢測、發行授權自查、Spotify 1,000 次分潤門檻追蹤與影音推廣，以真實數據評估投入。</p>
         <div class="actions">
