@@ -1,0 +1,33 @@
+{
+  "name": "SHENG JIA MUSIC LAB",
+  "short_name": "SJ Music Lab",
+  "description": "原創音樂創作企劃、本機音質與封面檢測、發行授權自查、90 天分潤追蹤與影音推廣 PWA 工作台",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0d1118",
+  "theme_color": "#0f141e",
+  "lang": "zh-Hant",
+  "categories": ["music", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
